@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#090914" />
+<title>CLICKER — Tap the glow</title>
+<style>
+  :root { color-scheme: dark; --bg:#090914; --violet:#8b5cf6; --pink:#ec4899; --cyan:#67e8f9; }
+  * { box-sizing:border-box }
+  body { margin:0; min-height:100vh; overflow:hidden; font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; color:#f8f7ff;
+    background: radial-gradient(ellipse at 50% 42%, #211342 0%, #111025 34%, #090914 72%); }
+  body:before, body:after { content:""; position:fixed; width:38vw; height:38vw; border-radius:50%; filter:blur(100px); opacity:.17; pointer-events:none; }
+  body:before { background:#7c3aed; top:-18vw; left:-12vw; } body:after { background:#db2777; right:-15vw; bottom:-22vw; }
+  .app { min-height:100svh; display:flex; flex-direction:column; align-items:center; padding:28px 20px 24px; position:relative; isolation:isolate; }
+  header { width:min(920px,100%); display:flex; justify-content:space-between; align-items:center; gap:16px; }
+  .brand { display:flex; align-items:center; gap:11px; font-size:15px; font-weight:850; letter-spacing:.19em; }
+  .brand-mark { width:31px;height:31px;border-radius:10px;background:linear-gradient(140deg,#a78bfa,#ec4899);display:grid;place-items:center;box-shadow:0 0 24px #a855f755; }
+  .brand-mark svg { width:17px }
+  .top-pill { border:1px solid #ffffff19; background:#ffffff09; border-radius:999px; padding:9px 13px; color:#bdb8d8; font-size:11px; letter-spacing:.12em; font-weight:700; }
+  main { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; padding:28px 0 20px; }
+  .eyebrow { color:#b7a5ed; font-size:11px; font-weight:800; letter-spacing:.27em; margin-bottom:13px; }
+  .score { font-size:clamp(54px,10vw,90px); line-height:1; font-weight:850; letter-spacing:-.065em; font-variant-numeric:tabular-nums; text-shadow:0 5px 35px #a78bfa30; }
+  .score.bump { animation:scoreBump .22s ease-out }
+  @keyframes scoreBump { 50% { transform:scale(1.09); color:#e9d5ff } }
+  .sub { margin-top:11px; color:#8f8aa9; font-size:13px; letter-spacing:.04em; }
+  .orb-wrap { width:min(340px,76vw); aspect-ratio:1; display:grid; place-items:center; position:relative; margin:34px 0 24px; touch-action:manipulation; }
+  .orbit { position:absolute; inset:3%; border:1px solid #c4b5fd1b; border-radius:50%; transform:rotate(-18deg) scaleY(.42); }
+  .orbit.two { inset:11%; transform:rotate(57deg) scaleY(.55); border-color:#f0abfc1b; }
+  .halo { position:absolute; width:77%; height:77%; border-radius:50%; background:#8b5cf6; filter:blur(54px); opacity:.27; transition:opacity .15s, transform .15s; }
+  .orb { width:66%; height:66%; border:1px solid #ffffff70; border-radius:50%; position:relative; cursor:pointer; outline:none; user-select:none; -webkit-tap-highlight-color:transparent;
+    background:radial-gradient(circle at 31% 23%,#f5d0fe 0%,#c4b5fd 8%,#9b72f6 25%,#7541d8 52%,#47218e 77%,#25134f 100%);
+    box-shadow:inset -17px -22px 35px #170b39a8,inset 9px 11px 22px #ffffff69,0 0 28px #a855f777,0 0 80px #7c3aed55,0 24px 48px #0009;
+    transition:transform .11s cubic-bezier(.2,.8,.2,1),filter .11s; }
+  .orb:before { content:""; position:absolute; width:39%; height:18%; top:13%; left:18%; border-radius:50%; background:#fff9; filter:blur(9px); transform:rotate(-34deg); }
+  .orb:after { content:""; position:absolute; inset:8%; border-radius:50%; border:1px solid #ffffff30; box-shadow:inset 0 0 18px #fff2; }
+  .orb:hover { filter:brightness(1.12) }
+  .orb:active, .orb.pressed { transform:scale(.91); filter:brightness(1.25) saturate(1.15); }
+  .orb.pressed + .halo { transform:scale(1.2); opacity:.48; }
+  .orb-core { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; }
+  .tap-icon { width:42px;height:42px; opacity:.82; filter:drop-shadow(0 2px 5px #34105e); }
+  .tap-hint { color:#c8bce9; font-size:12px; font-weight:750; letter-spacing:.22em; }
+  .stats { display:flex; gap:10px; width:min(430px,100%); }
+  .stat { flex:1; padding:13px 15px; border:1px solid #ffffff15; border-radius:15px; background:linear-gradient(145deg,#ffffff0c,#ffffff04); backdrop-filter:blur(10px); }
+  .stat-label { color:#89839f; font-size:10px; letter-spacing:.14em; font-weight:800; }
+  .stat-value { margin-top:5px; font-size:19px; font-weight:800; font-variant-numeric:tabular-nums; }
+  footer { width:min(920px,100%); display:flex; justify-content:space-between; align-items:center; color:#625d78; font-size:11px; }
+  .footer-actions { display:flex; gap:8px; }
+  .tool { border:1px solid #ffffff17; background:#ffffff08; color:#a9a3bf; padding:8px 11px; border-radius:10px; cursor:pointer; font:inherit; transition:.2s; }
+  .tool:hover { color:white; background:#ffffff14; border-color:#ffffff35; }
+  .float { position:fixed; z-index:5; pointer-events:none; font-size:19px; font-weight:900; color:#f5d0fe; text-shadow:0 0 16px #c084fc; animation:floatUp .72s ease-out forwards; }
+  @keyframes floatUp { 0% { opacity:0; transform:translate(-50%,0) scale(.65) } 15% {opacity:1} 100% {opacity:0; transform:translate(-50%,-95px) scale(1.2)} }
+  .particle { position:fixed; z-index:4; width:6px;height:6px;border-radius:50%;pointer-events:none; background:var(--p); box-shadow:0 0 10px var(--p); animation:particle .62s ease-out forwards; }
+  @keyframes particle { to { opacity:0; transform:translate(var(--dx),var(--dy)) scale(.1) } }
+  .ripple { position:absolute; width:66%;height:66%;border:2px solid #e9d5ff;border-radius:50%;pointer-events:none;animation:ripple .5s ease-out forwards; }
+  @keyframes ripple { from {opacity:.8;transform:scale(.85)} to {opacity:0;transform:scale(1.55)} }
+  .toast { position:fixed; bottom:75px; left:50%; transform:translate(-50%,12px); opacity:0; padding:10px 15px; border:1px solid #ffffff20; border-radius:12px; background:#171329ed; color:#e9ddff; font-size:12px; transition:.25s; pointer-events:none; }
+  .toast.show { opacity:1; transform:translate(-50%,0) }
+  @media(max-width:520px) { .app{padding:20px 16px 18px}.top-pill{font-size:9px}.orb-wrap{margin:28px 0 20px}.stats{gap:7px}.stat{padding:11px}.stat-value{font-size:17px}footer{font-size:10px} }
+  @media(prefers-reduced-motion:reduce) { *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 14.4 9.6 21.2 12l-6.8 2.4L12 21.2l-2.4-6.8L2.8 12l6.8-2.4L12 2.8Z"/></svg></span> CLICKER</div>
+    <div class="top-pill">✦ &nbsp; JUST ONE MORE CLICK</div>
+  </header>
+  <main>
+    <div class="eyebrow">YOUR CLICKING POWER</div>
+    <div class="score" id="score">0</div>
+    <div class="sub">Каждый клик имеет значение</div>
+    <div class="orb-wrap" id="orbWrap">
+      <div class="orbit"></div><div class="orbit two"></div>
+      <div class="halo" id="halo"></div>
+      <button class="orb" id="orb" aria-label="Нажми, чтобы добавить клик"><span class="orb-core"><svg class="tap-icon" viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 23V10a4 4 0 0 1 8 0v12-5a4 4 0 0 1 8 0v5-3a4 4 0 0 1 8 0v12c0 9-5 14-14 14h-2c-5 0-8-2-11-6l-7-9a4 4 0 0 1 6-5l4 4"/></svg></span></button>
+    </div>
+    <div class="tap-hint">TAP THE ORB</div>
+    <div class="stats">
+      <div class="stat"><div class="stat-label">BEST SCORE</div><div class="stat-value" id="best">0</div></div>
+      <div class="stat"><div class="stat-label">CLICKS / SEC</div><div class="stat-value" id="cps">0.0</div></div>
+    </div>
+  </main>
+  <footer><span>MADE TO FEEL GOOD · 2026</span><div class="footer-actions"><button class="tool" id="sound" title="Звук включён/выключен">♫ Звук: выкл.</button><button class="tool" id="reset">↻ Сбросить</button></div></footer>
+</div>
+<div class="toast" id="toast">Счётчик сброшен</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const scoreEl=$('score'), bestEl=$('best'), cpsEl=$('cps'), orb=$('orb'), wrap=$('orbWrap');
+  let count=Number(localStorage.getItem('clicker-count')||0), best=Number(localStorage.getItem('clicker-best')||0), soundOn=false, audio;
+  let times=[];
+  const fmt=n=>n.toLocaleString('ru-RU');
+  function render(){scoreEl.textContent=fmt(count);bestEl.textContent=fmt(best)}
+  render();
+  function beep(){ if(!soundOn)return; try { audio ||= new (window.AudioContext||window.webkitAudioContext)(); const o=audio.createOscillator(),g=audio.createGain(); o.type='sine';o.frequency.setValueAtTime(520,audio.currentTime);o.frequency.exponentialRampToValueAtTime(840,audio.currentTime+.065);g.gain.setValueAtTime(.055,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.09);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.1); } catch(e){} }
+  function burst(x,y){
+    const colors=['#c4b5fd','#f0abfc','#67e8f9','#ffffff','#a78bfa'];
+    for(let i=0;i<13;i++){const p=document.createElement('i');p.className='particle';p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--p',colors[i%colors.length]);const a=Math.PI*2*i/13+(Math.random()-.5)*.4,d=35+Math.random()*65;p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',Math.sin(a)*d+'px');document.body.append(p);p.addEventListener('animationend',()=>p.remove())}
+    const f=document.createElement('div');f.className='float';f.textContent='+1';f.style.left=x+'px';f.style.top=y+'px';document.body.append(f);f.addEventListener('animationend',()=>f.remove());
+    const r=document.createElement('i');r.className='ripple';wrap.append(r);r.addEventListener('animationend',()=>r.remove());
+  }
+  function click(e){
+    count++; if(count>best){best=count;localStorage.setItem('clicker-best',best)}
+    localStorage.setItem('clicker-count',count);render();
+    scoreEl.classList.remove('bump');void scoreEl.offsetWidth;scoreEl.classList.add('bump');
+    orb.classList.remove('pressed');void orb.offsetWidth;orb.classList.add('pressed');setTimeout(()=>orb.classList.remove('pressed'),125);
+    const rect=orb.getBoundingClientRect();const x=e.clientX ?? rect.left+rect.width/2;const y=e.clientY ?? rect.top+rect.height/2;
+    burst(x,y);beep();
+    const now=Date.now();times.push(now);times=times.filter(t=>now-t<1000);cpsEl.textContent=times.length.toFixed(1);
+  }
+  orb.addEventListener('pointerdown',click);
+  $('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'♫ Звук: вкл.':'♫ Звук: выкл.';if(soundOn)beep()});
+  $('reset').addEventListener('click',()=>{count=0;times=[];localStorage.setItem('clicker-count',0);cpsEl.textContent='0.0';render();const t=$('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1500)});
+  setInterval(()=>{const now=Date.now();times=times.filter(t=>now-t<1000);cpsEl.textContent=times.length.toFixed(1)},250);
+})();
+</script>
+</body>
+</html>
